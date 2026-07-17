@@ -1,0 +1,50 @@
+##C/C++ to Assembly
+riscv32-unknown-elf-gcc -mabi=ilp32 -march=rv32imcb -S asm.cpp -o asm.s
+
+##Assembly to obj
+riscv32-unknown-elf-as -march=rv32imcb -mabi=ilp32  asm.s -o asm.o
+
+##To inspect Symbol table
+riscv32-unknown-elf-nm asm.o
+riscv32-unknown-elf-as -march=rv32imcb -mabi=ilp32  asm.s -o asm.o; riscv32-unknown-elf-nm asm.o
+
+##Obj to executable
+riscv32-unknown-elf-ld -m elf32lriscv asm.o -o asm.x
+riscv32-unknown-elf-ld -T ./link.ld asm.o -o asm.x
+
+##C/C++ to obj with intermediate asm
+riscv32-unknown-elf-gcc -mabi=ilp32 -march=rv32imcb -S asm.cpp -o asm.s; riscv32-unknown-elf-as -march=rv32imcb -mabi=ilp32  asm.s -o asm.o
+
+##Deassemble executble file
+riscv32-unknown-elf-objdump -D asm.x
+
+##To inspect the contents of the relocation table on the obj file
+riscv32-unknown-elf-objdump -r asm.o
+
+
+##For ibex core
+##Assembly to object
+riscv32-unknown-elf-gcc -static -mcmodel=medany -fvisibility=hidden -nostdlib -nostartfiles -T./link.ld -mno-strict-align -o asm.o -march=rv32imcb -mabi=ilp32
+
+##With user extension
+riscv32-unknown-elf-gcc -static -mcmodel=medany -fvisibility=hidden -nostdlib -nostartfiles -I./user_extension -T./link.ld -mno-strict-align -o asm.o -march=rv32imcb -mabi=ilp32
+
+##converting to bin
+riscv32-unknown-elf-objcopy -O binary asm.o asm.bin
+
+#IBEX-Main Make cmd
+make --keep-going IBEX_CONFIG=opentitan SIMULATOR=riviera ISS=spike ITERATIONS=1 SEED=1 TEST=riscv_external_interrupt_test WAVES=1 COV=0 COSIM=0 BUILD_GEN=0 USER_BIN=1 TB_COMP=1 C_COMP=0
+
+#IBEX vsim cmd
+vsim -c -sv_seed 1 -lib /home/vinayak/training/ibex_demo/SOC/ibex-riviera/dv/uvm/core_ibex/out/build/tb/work +UVM_TESTNAME=core_ibex_debug_intr_basic_test +UVM_VERBOSITY=UVM_NONE +bin=/home/vinayak/training/ibex_demo/SOC/ibex-riviera/dv/uvm/core_ibex/user_bin/test.bin +ibex_tracer_file_base=/home/vinayak/training/ibex_demo/SOC/ibex-riviera/dv/uvm/core_ibex/out/run/tests/riscv_external_interrupt_test.1/trace_core -l /home/vinayak/training/ibex_demo/SOC/ibex-riviera/dv/uvm/core_ibex/out/run/tests/riscv_external_interrupt_test.1/rtl_sim.log -sv_lib /home/vinayak/training/ibex_demo/ibex/dv/uvm/core_ibex/ibex_out.so +access+r+w -acdb -acdb_cov s -cc_all -gui -do run -all +signature_addr=8ffffffc +test_timeout_s=180000 -g/core_ibex_tb_top/RV32E=0 -g/core_ibex_tb_top/BranchTargetALU=1 -g/core_ibex_tb_top/WritebackStage=1 -g/core_ibex_tb_top/ICache=1 -g/core_ibex_tb_top/ICacheECC=1 -g/core_ibex_tb_top/ICacheScramble=1 -g/core_ibex_tb_top/BranchPredictor=0 -g/core_ibex_tb_top/DbgTriggerEn=1 -g/core_ibex_tb_top/SecureIbex=1 -g/core_ibex_tb_top/PMPEnable=1 -g/core_ibex_tb_top/PMPGranularity=0 -g/core_ibex_tb_top/PMPNumRegions=16 -g/core_ibex_tb_top/MHPMCounterNum=10 -g/core_ibex_tb_top/MHPMCounterWidth=32 +require_signature_addr=1 +enable_irq_external_seq=1 +disable_cosim=1
+
+vsim -c -sv_seed 1 -lib /home/pramod/Migrate/SOC/ibex-riviera/dv/uvm/core_ibex/out/build/tb/work +UVM_TESTNAME=core_ibex_debug_intr_basic_test +UVM_VERBOSITY=UVM_NONE +bin=/home/pramod/Migrate/SOC/ibex-riviera/dv/uvm/core_ibex/user_bin/test.bin +ibex_tracer_file_base=/home/pramod/Migrate/SOC/ibex-riviera/dv/uvm/core_ibex/out/run/tests/riscv_external_interrupt_test.1/trace_core -l /home/pramod/Migrate/SOC/ibex-riviera/dv/uvm/core_ibex/out/run/tests/riscv_external_interrupt_test.1/rtl_sim.log -sv_lib /home/vinayak/training/ibex_demo/ibex/dv/uvm/core_ibex/ibex_out.so +access+r+w -acdb -acdb_cov s -cc_all -gui -do run -all +signature_addr=8ffffffc +test_timeout_s=180000 -g/core_ibex_tb_top/RV32E=0 -g/core_ibex_tb_top/BranchTargetALU=1 -g/core_ibex_tb_top/WritebackStage=1 -g/core_ibex_tb_top/ICache=1 -g/core_ibex_tb_top/ICacheECC=1 -g/core_ibex_tb_top/ICacheScramble=1 -g/core_ibex_tb_top/BranchPredictor=0 -g/core_ibex_tb_top/DbgTriggerEn=1 -g/core_ibex_tb_top/SecureIbex=1 -g/core_ibex_tb_top/PMPEnable=1 -g/core_ibex_tb_top/PMPGranularity=0 -g/core_ibex_tb_top/PMPNumRegions=16 -g/core_ibex_tb_top/MHPMCounterNum=10 -g/core_ibex_tb_top/MHPMCounterWidth=32 +require_signature_addr=1 +enable_irq_external_seq=1 +disable_cosim=0 +intr_delay=10000
+
+vsim -c -sv_seed 1 -lib /home/pramod/Migrate/subsystem/ibex-riviera/dv/uvm/core_ibex/out/build/tb/work +intr_delay=0 +reset_duration=50 +UVM_TESTNAME=core_ibex_debug_intr_basic_test +UVM_VERBOSITY=UVM_NONE +bin=/home/pramod/Migrate/subsystem/ibex-riviera/dv/uvm/core_ibex/user_bin/test.bin +ibex_tracer_file_base=/home/pramod/Migrate/subsystem/ibex-riviera/dv/uvm/core_ibex/out/run/tests/riscv_external_interrupt_test.1/trace_core +cosim_log_file=/home/pramod/Migrate/subsystem/ibex-riviera/dv/uvm/core_ibex/out/run/tests/riscv_external_interrupt_test.1/spike_cosim_trace_core_00000000.log -l /home/pramod/Migrate/subsystem/ibex-riviera/dv/uvm/core_ibex/out/run/tests/riscv_external_interrupt_test.1/rtl_sim.log -L xpm -L generic_baseblocks_v2_1_0 -L axi_infrastructure_v1_1_0 -L axi_register_slice_v2_1_20 -L fifo_generator_v13_2_5 -L axi_data_fifo_v2_1_19 -L axi_crossbar_v2_1_21 -L core_ip_wraps -L axi_lite_ipif_v3_0_4 -L axi_intc_v4_1_14 -L blk_mem_gen_v8_4_4 -L axi_bram_ctrl_v4_1_2 -L lib_pkg_v1_0_2 -L lib_srl_fifo_v1_0_2 -L lib_fifo_v1_0_14 -L lib_cdc_v1_0_2 -L axi_datamover_v5_1_22 -L axi_sg_v4_1_13 -L axi_cdma_v4_1_20 -L axi_clock_converter_v2_1_19 -L axi_protocol_converter_v2_1_20 -L unisims_ver -L unimacro_ver -L secureip work.core_ibex_tb_top core_ip_wraps.glbl -L axi4_lite_mem -L core_perif -L ibex2axi_bridge -L spi_mem -sv_lib /home/vinayak/training/ibex_demo/ibex/dv/uvm/core_ibex/ibex_out.so +access+r+w -acdb -acdb_cov s -cc_all -gui -do run -all +signature_addr=9ffffffc +test_timeout_s=180000 -g/core_ibex_tb_top/RV32E=0 -g/core_ibex_tb_top/BranchTargetALU=1 -g/core_ibex_tb_top/WritebackStage=1 -g/core_ibex_tb_top/ICache=1 -g/core_ibex_tb_top/ICacheECC=1 -g/core_ibex_tb_top/ICacheScramble=1 -g/core_ibex_tb_top/BranchPredictor=0 -g/core_ibex_tb_top/DbgTriggerEn=1 -g/core_ibex_tb_top/SecureIbex=1 -g/core_ibex_tb_top/PMPEnable=1 -g/core_ibex_tb_top/PMPGranularity=0 -g/core_ibex_tb_top/PMPNumRegions=16 -g/core_ibex_tb_top/MHPMCounterNum=10 -g/core_ibex_tb_top/MHPMCounterWidth=32 +require_signature_addr=1 +enable_irq_external_seq=1
+
+#Spike cmd
+spike --isa=rv32imc --log=spike.log -l test.o
+
+#path to vinayak core_ibex
+/home/vinayak/training/ibex_demo/subsystem/ibex-riviera/dv/uvm/core_ibex
+

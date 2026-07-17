@@ -1,0 +1,8 @@
+# Files generated from Running Simulation
+*.swp
+*.swo
+# Waveforms and cache files
+*.pyc
+
+__pycache__
+./report_lib/__pycache__
